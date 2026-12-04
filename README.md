@@ -106,12 +106,12 @@ customer-churn-prediction/
 * [x] Exploratory data analysis
 * [x] Data preprocessing
 * [x] Feature engineering
+* [x] Baseline machine learning models
+* [x] Advanced machine learning models
+* [x] Hyperparameter tuning
+* [x] Model evaluation
 
 ### Upcoming
-* [ ] Baseline machine learning models
-* [ ] Advanced machine learning models
-* [ ] Hyperparameter tuning
-* [ ] Model evaluation
 * [ ] Explainable AI (SHAP)
 * [ ] Streamlit deployment
 * [ ] Unit testing
@@ -123,7 +123,7 @@ customer-churn-prediction/
 
 | Version | Status      |
 | ------- | ----------- |
-| v0.3.0  | Pre-release |
+| v0.5.0  | Pre-release |
 
 Current milestone:
 
@@ -133,6 +133,9 @@ Current milestone:
 * Exploratory Data Analysis
 * Data Preprocessing
 * Feature Engineering
+* Baseline Modeling
+* Advanced Modeling
+* Model Evaluation
 
 ---
 
