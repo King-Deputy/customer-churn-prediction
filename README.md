@@ -110,9 +110,10 @@ customer-churn-prediction/
 * [x] Advanced machine learning models
 * [x] Hyperparameter tuning
 * [x] Model evaluation
+* [x] Explainable AI (SHAP)
 
 ### Upcoming
-* [ ] Explainable AI (SHAP)
+
 * [ ] Streamlit deployment
 * [ ] Unit testing
 * [ ] Documentation refinement
@@ -123,7 +124,7 @@ customer-churn-prediction/
 
 | Version | Status      |
 | ------- | ----------- |
-| v0.5.0  | Pre-release |
+| v0.6.0  | Pre-release |
 
 Current milestone:
 
@@ -136,6 +137,7 @@ Current milestone:
 * Baseline Modeling
 * Advanced Modeling
 * Model Evaluation
+* Explainable AI
 
 ---
 
@@ -195,6 +197,9 @@ Run the notebooks in the following order:
 2. `02_exploratory_data_analysis.ipynb`
 3. `03_data_preprocessing.ipynb`
 4. `04_feature_engineering.ipynb`
+5. `05_baseline_modeling.ipynb`
+6. `06_advanced_modeling.ipynb`
+7. `07_explainable_ai.ipynb`
 
 ---
 
@@ -212,7 +217,9 @@ The project currently includes:
 * Business insights
 * Data preprocessing pipeline
 * Feature engineering
-Model development is currently in progress.
+* Model development
+* SHAP completed
+* Model deployment in progress
 
 ---
 
