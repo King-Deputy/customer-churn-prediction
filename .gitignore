@@ -21,6 +21,7 @@ Thumbs.db
 # Model files
 *.pkl
 *.joblib
+!models/customer_churn_pipeline.joblib
 
 # Logs
 *.log
