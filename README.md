@@ -56,6 +56,7 @@ The dataset contains customer demographic information, subscribed services, bill
 customer-churn-prediction/
 │
 ├── app/
+│   └── streamlit_app.py
 ├── config/
 ├── data/
 │   ├── raw/
@@ -69,7 +70,7 @@ customer-churn-prediction/
 ├── notebooks/
 ├── outputs/
 ├── src/
-├── tests/
+├── test/
 │
 ├── .gitignore
 ├── LICENSE
@@ -113,10 +114,8 @@ customer-churn-prediction/
 * [x] Explainable AI (SHAP)
 
 ### Upcoming
-
-* [ ] Streamlit deployment
-* [ ] Unit testing
-* [ ] Documentation refinement
+* [ ] Streamlit Community Cloud deployment (requires repository connection)
+* [ ] Ongoing model monitoring
 
 ---
 
@@ -199,7 +198,59 @@ Run the notebooks in the following order:
 4. `04_feature_engineering.ipynb`
 5. `05_baseline_modeling.ipynb`
 6. `06_advanced_modeling.ipynb`
-7. `07_explainable_ai.ipynb`
+7. `07_explanable_ai.ipynb`
+
+### Run the Streamlit application
+
+The application reuses the fitted tuned Random Forest model. Its fitted numeric
+scaler and categorical encoder are reconstructed deterministically from the
+same processed training split used for model development; the classifier is
+not retrained. The reconstructed transformations are checked against the
+saved train/test feature matrices before the combined inference pipeline is
+saved.
+
+```bash
+python -m pip install -r requirements.txt
+python -m src.model_prediction
+streamlit run app/streamlit_app.py
+```
+
+The deployable pipeline is `models/customer_churn_pipeline.joblib`. It is
+versioned with the source so Streamlit Community Cloud can load it without
+access to local data or a separate model store. Rebuilding the artifact with
+`python -m src.model_prediction` requires the original processed dataset,
+feature splits, and fitted base model to be available locally; these source
+training files are intentionally not bundled with the deployment artifact.
+
+For development and tests:
+
+```bash
+python -m pip install -r requirements-dev.txt
+pytest
+```
+
+### Application and deployment
+
+The Streamlit interface provides an overview, customer profile form, churn and
+retention probabilities, configurable operational risk bands, global SHAP
+figures, and local SHAP contributions for a submitted profile. The 0.5
+classification threshold and low/medium/high risk cutoffs are user-configurable
+operating choices, not statistically certified thresholds.
+
+To deploy, connect the repository to Streamlit Community Cloud and set the
+application entry point to `app/streamlit_app.py`. The committed model pipeline
+and `requirements.txt` are used at build time. No live application URL is
+available until a deployment is created and verified.
+
+### Model results and explainability
+
+The selected tuned Random Forest achieved holdout accuracy **0.767**, balanced
+accuracy **0.770**, precision **0.543**, recall **0.775**, F1 **0.639**, and
+ROC-AUC **0.850**. The SHAP analysis found contract type and tenure among the
+most influential model features. SHAP describes model behavior and predictive
+association; it does not establish causality or prove that a retention action
+will prevent churn. The model can produce false positives and false negatives,
+so its output should support—not replace—business review.
 
 ---
 
