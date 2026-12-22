@@ -11,6 +11,11 @@ def test_streamlit_prediction_and_explanation_flow():
         default_timeout=120,
     ).run()
     app.radio[0].set_value("Churn prediction").run()
+    visible_captions = {caption.value for caption in app.caption}
+    assert "The customer's recorded gender." in visible_captions
+    assert "Number of months the customer has been with the company." in visible_captions
+    assert "Whether the customer subscribes to home phone service." in visible_captions
+    assert "© 2026 Sodiq Akogun" in visible_captions
 
     categorical_values = {
         "Gender": "Female",

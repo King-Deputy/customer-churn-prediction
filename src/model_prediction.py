@@ -307,14 +307,36 @@ def explain_customer(
     if not np.isclose(base_value + churn_values.sum(), churn_probability, atol=1e-5):
         raise ValueError("SHAP attributions do not reconcile with the churn probability.")
 
-    ranked = pd.Series(churn_values, index=transformed.columns).sort_values(
-        key=np.abs, ascending=False
-    )
+    feature_labels = {
+        name: name.removeprefix("num__")
+        for name in transformed.columns
+        if name.startswith("num__")
+    }
+    encoder = preprocessor.named_transformers_["cat"]
+    encoded_feature_names = encoder.get_feature_names_out()
+    offset = 0
+    for feature_name, categories in zip(
+        encoder.feature_names_in_, encoder.categories_
+    ):
+        selected_category = features.iloc[0][feature_name]
+        display_name = f"{feature_name} (selected: {selected_category})"
+        for encoded_name in encoded_feature_names[offset : offset + len(categories)]:
+            feature_labels[f"cat__{encoded_name}"] = display_name
+        offset += len(categories)
+
+    grouped_values: dict[str, float] = {}
+    for feature_name, value in zip(transformed.columns, churn_values):
+        display_name = feature_labels.get(feature_name, feature_name)
+        grouped_values[display_name] = grouped_values.get(display_name, 0.0) + float(
+            value
+        )
+    ranked = pd.Series(grouped_values).sort_values(key=np.abs, ascending=False)
     return {
         "base_value": base_value,
         "prediction": churn_probability,
         "sum_shap_values": float(churn_values.sum()),
         "output_scale": "probability",
+        "contribution_level": "input feature; one-hot values are grouped by field",
         "contributions": [
             {"feature": str(name), "value": float(value)}
             for name, value in ranked.head(top_n).items()

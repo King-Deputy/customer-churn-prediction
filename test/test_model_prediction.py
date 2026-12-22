@@ -69,11 +69,20 @@ def test_unseen_valid_category_is_handled_by_encoder(customer):
 
 
 def test_shap_explanation_matches_model_probability(customer):
-    result = explain_customer(customer, top_n=5)
+    customer["Contract"] = "One year"
+    result = explain_customer(customer, top_n=54)
 
     assert result["output_scale"] == "probability"
     assert len(result["feature_names"]) == 54
-    assert len(result["contributions"]) == 5
+    assert result["contribution_level"] == (
+        "input feature; one-hot values are grouped by field"
+    )
+    contribution_names = [item["feature"] for item in result["contributions"]]
+    assert "Contract (selected: One year)" in contribution_names
+    assert not any(name.startswith("Contract_") for name in contribution_names)
+    assert sum(item["value"] for item in result["contributions"]) == pytest.approx(
+        result["sum_shap_values"], abs=1e-5
+    )
     assert result["base_value"] + result["sum_shap_values"] == pytest.approx(
         result["prediction"], abs=1e-5
     )

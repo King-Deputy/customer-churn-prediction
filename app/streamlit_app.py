@@ -26,10 +26,55 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+FIELD_DESCRIPTIONS = {
+    "Gender": "The customer's recorded gender.",
+    "Senior Citizen": "Whether the customer is aged 65 or over.",
+    "Partner": "Whether the customer has a partner.",
+    "Dependents": (
+        "Whether the customer lives with dependants, such as children, parents "
+        "or grandparents."
+    ),
+    "Tenure Months": "Number of months the customer has been with the company.",
+    "Phone Service": "Whether the customer subscribes to home phone service.",
+    "Multiple Lines": "Whether the customer subscribes to multiple telephone lines.",
+    "Internet Service": "The type of internet service the customer subscribes to, if any.",
+    "Online Security": (
+        "Whether the customer subscribes to the provider's online security service."
+    ),
+    "Online Backup": (
+        "Whether the customer subscribes to the provider's online backup service."
+    ),
+    "Device Protection": (
+        "Whether the customer subscribes to a protection plan for their internet "
+        "equipment."
+    ),
+    "Tech Support": (
+        "Whether the customer subscribes to the provider's technical support service."
+    ),
+    "Streaming TV": (
+        "Whether the customer streams television programmes from a third-party "
+        "provider using the internet service. The company charges no additional fee."
+    ),
+    "Streaming Movies": (
+        "Whether the customer streams films from a third-party provider using the "
+        "internet service. The company charges no additional fee."
+    ),
+    "Contract": "The customer's current contract term.",
+    "Paperless Billing": "Whether the customer has chosen paperless billing.",
+    "Payment Method": "How the customer pays their bill.",
+    "Monthly Charges": "Current monthly charge for all the customer's services.",
+    "Total Charges": "Total charges accrued by the end of the current quarter.",
+}
+
 
 @st.cache_resource
 def get_model():
     return load_pipeline()
+
+
+def render_field_heading(name: str) -> None:
+    st.markdown(f"**{name}**")
+    st.caption(FIELD_DESCRIPTIONS[name])
 
 
 def reset_form() -> None:
@@ -46,13 +91,16 @@ def render_customer_form() -> dict | None:
         with demographic:
             st.markdown("**Demographics and tenure**")
             for name in ("Gender", "Senior Citizen", "Partner", "Dependents"):
+                render_field_heading(name)
                 customer[name] = st.selectbox(
                     name,
                     sorted(ALLOWED_CATEGORIES[name]),
                     index=None,
                     placeholder=f"Choose {name.lower()}",
                     key=f"customer_{name}",
+                    label_visibility="collapsed",
                 )
+            render_field_heading("Tenure Months")
             customer["Tenure Months"] = st.number_input(
                 "Tenure (months)",
                 min_value=0,
@@ -60,31 +108,38 @@ def render_customer_form() -> dict | None:
                 value=None,
                 step=1,
                 key="customer_Tenure Months",
+                label_visibility="collapsed",
                 help="Whole months with the provider (0-72).",
             )
         with account:
             st.markdown("**Contract and billing**")
             for name in ("Contract", "Paperless Billing", "Payment Method"):
+                render_field_heading(name)
                 customer[name] = st.selectbox(
                     name,
                     sorted(ALLOWED_CATEGORIES[name]),
                     index=None,
                     placeholder=f"Choose {name.lower()}",
                     key=f"customer_{name}",
+                    label_visibility="collapsed",
                 )
+            render_field_heading("Monthly Charges")
             customer["Monthly Charges"] = st.number_input(
                 "Monthly charges",
                 min_value=0.0,
                 value=None,
                 step=1.0,
                 key="customer_Monthly Charges",
+                label_visibility="collapsed",
             )
+            render_field_heading("Total Charges")
             customer["Total Charges"] = st.number_input(
                 "Total charges to date",
                 min_value=0.0,
                 value=None,
                 step=10.0,
                 key="customer_Total Charges",
+                label_visibility="collapsed",
             )
 
         st.markdown("**Subscribed services**")
@@ -102,12 +157,17 @@ def render_customer_form() -> dict | None:
         )
         for index, name in enumerate(service_fields):
             with service_columns[index % len(service_columns)]:
+                render_field_heading(name)
                 customer[name] = st.selectbox(
                     name,
                     sorted(ALLOWED_CATEGORIES[name]),
                     index=None,
                     placeholder=f"Choose {name.lower()}",
                     key=f"customer_{name}",
+                    format_func=lambda value: (
+                        "Fibre optic" if value == "Fiber optic" else value
+                    ),
+                    label_visibility="collapsed",
                 )
 
         submitted = st.form_submit_button(
@@ -124,7 +184,7 @@ def render_customer_form() -> dict | None:
 
 
 def render_prediction_page() -> None:
-    st.title("Customer churn prediction")
+    st.title("Customer Churn Prediction")
     st.write(
         "Enter a customer profile to estimate churn risk. Inputs are processed "
         "with the same fitted feature transformations used by the final model."
@@ -197,15 +257,16 @@ def render_prediction_page() -> None:
             explanation = explain_customer(customer, model=model)
         contributions = pd.DataFrame(explanation["contributions"])
         contributions["direction"] = contributions["value"].map(
-            lambda value: "Toward churn" if value > 0 else "Toward retention"
+            lambda value: "Towards churn" if value > 0 else "Towards retention"
         )
         contributions["feature"] = contributions["feature"].str.replace(
             r"^(num__|cat__)", "", regex=True
         ).str.replace("_", " ")
         st.caption(
             "SHAP contributions are changes in predicted churn probability relative "
-            "to the model baseline. Positive values push toward churn; negative "
-            "values push toward retention."
+            "to the model baseline. Positive values push towards churn; negative "
+            "values push towards retention. Categorical inputs are grouped across "
+            "their encoded values and labelled with the category selected above."
         )
         st.dataframe(
             contributions.rename(
@@ -235,7 +296,7 @@ def render_prediction_page() -> None:
 def render_explainability_page() -> None:
     st.title("How the model makes predictions")
     st.write(
-        "SHAP explains the fitted model's behavior. It does not show that a feature "
+        "SHAP explains the fitted model's behaviour. It does not show that a feature "
         "causes churn or that an intervention will prevent it."
     )
     for filename, caption in (
@@ -299,18 +360,20 @@ def render_overview() -> None:
 
 
 def main() -> None:
-    st.sidebar.title("Customer churn")
+    st.sidebar.title("Customer Churn")
     page = st.sidebar.radio(
         "Navigation",
         ("Overview", "Churn prediction", "Explainability"),
     )
-    st.sidebar.caption("Decision support only; not a guarantee of customer behavior.")
+    st.sidebar.caption("Decision support only; not a guarantee of customer behaviour.")
     if page == "Overview":
         render_overview()
     elif page == "Churn prediction":
         render_prediction_page()
     else:
         render_explainability_page()
+    st.divider()
+    st.caption("© 2026 Sodiq Akogun")
 
 
 if __name__ == "__main__":
